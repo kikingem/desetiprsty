@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="cs" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesetiPrsty – Výuka psaní všemi deseti</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Barevné zóny prstů na klávesnici */
+        .f-pinky-l  { border-bottom-color: #f43f5e; }
+        .f-ring-l   { border-bottom-color: #f97316; }
+        .f-mid-l    { border-bottom-color: #eab308; }
+        .f-idx-l    { border-bottom-color: #22c55e; }
+        .f-idx-r    { border-bottom-color: #06b6d4; }
+        .f-mid-r    { border-bottom-color: #3b82f6; }
+        .f-ring-r   { border-bottom-color: #8b5cf6; }
+        .f-pinky-r  { border-bottom-color: #ec4899; }
+        .f-thumb    { border-bottom-color: #64748b; }
+
+        .key-active {
+            transform: translateY(2px) scale(1.04);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45);
+            background-color: #dbeafe !important;
+            color: #1d4ed8 !important;
+            border-color: #2563eb !important;
+        }
+        .dark .key-active {
+            background-color: #1e3a8a !important;
+            color: #dbeafe !important;
+            border-color: #60a5fa !important;
+        }
+        .key-error {
+            background-color: #fee2e2 !important;
+            color: #b91c1c !important;
+            border-color: #ef4444 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Hlavička -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm shadow-blue-600/30 text-lg">
+                    ⌨️
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">
+                        Deseti<span class="text-blue-600 dark:text-blue-400">Prsty</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block mt-0.5">Výuka psaní všemi deseti</p>
+                </div>
+            </div>
+
+            <!-- Režimy -->
+            <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                <button onclick="switchMode('lessons')" data-mode="lessons" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Lekce</button>
+                <button onclick="switchMode('practice')" data-mode="practice" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Volný trénink</button>
+                <button onclick="switchMode('speedtest')" data-mode="speedtest" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Test rychlosti</button>
+            </nav>
+
+            <!-- Ovládací tlačítka vpravo -->
+            <div class="flex items-center gap-1.5">
+                <button id="kbToggleBtn" onclick="toggleKeyboard()" title="Skrýt/zobrazit virtuální klávesnici" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    ⌨️ <span id="kbToggleText">Skrýt</span>
+                </button>
+                <button id="layoutToggleBtn" onclick="toggleLayout()" title="Přepnout rozložení klávesnice" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    QWERTZ
+                </button>
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Zapnout/vypnout zvuk" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-sm">
+                    🔊
+                </button>
+                <button onclick="toggleTheme()" title="Přepnout světlý/tmavý režim" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-sm">
+                    <span class="dark:hidden">🌙</span>
+                    <span class="hidden dark:inline">☀️</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hlavní obsah -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4">
+
+        <!-- HLÍDAČ DENNÍHO NÁVYKU -->
+        <section id="habitTrackerBar" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">🔥</span>
+                    <div class="text-xs sm:text-sm">
+                        <span class="font-bold text-slate-900 dark:text-white">Denní návyk:</span>
+                        <span id="habitTodayText" class="text-slate-600 dark:text-slate-300 ml-1">Dnes 0:00 / 15 min</span>
+                    </div>
+                    <span id="habitStreakBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">Série: 0 dní</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs">
+                    <span class="text-slate-400 mr-1">Cíl:</span>
+                    <button onclick="setDailyGoal(10)" data-goal="10" class="goal-btn px-2 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">10 min</button>
+                    <button onclick="setDailyGoal(15)" data-goal="15" class="goal-btn px-2 py-1 rounded-lg font-semibold bg-blue-600 text-white">15 min</button>
+                    <button onclick="setDailyGoal(20)" data-goal="20" class="goal-btn px-2 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">20 min</button>
+                </div>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="habitProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- VÝBĚR LEKCÍ -->
+        <section id="lessonsSection" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Lekce (1–10)</h2>
+            <div id="lessonsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        </section>
+
+        <!-- PANEL VOLEB PODLE REŽIMU (jen pro Volný trénink a Test rychlosti) -->
+        <section id="modeOptionsBar" class="hidden flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <div id="practiceOptions" class="hidden flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Obsah:</span>
+                <button onclick="setPracticeType('words')" data-ptype="words" class="ptype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">Česká slova</button>
+                <button onclick="setPracticeType('en_words')" data-ptype="en_words" class="ptype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Anglická slova</button>
+                <button onclick="setPracticeType('sentences')" data-ptype="sentences" class="ptype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">České věty</button>
+                <button onclick="setPracticeType('diacritics')" data-ptype="diacritics" class="ptype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Diakritika (ěščřžýáíé)</button>
+            </div>
+
+            <div id="speedtestOptions" class="hidden flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Délka testu:</span>
+                <button onclick="setSpeedTestDuration(60)" data-dur="60" class="dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">1 minuta</button>
+                <button onclick="setSpeedTestDuration(120)" data-dur="120" class="dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">2 minuty</button>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 ml-2 mr-1">Jazyk:</span>
+                <button onclick="setSpeedTestLang('cs')" data-stlang="cs" class="stlang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">Česky</button>
+                <button onclick="setSpeedTestLang('en')" data-stlang="en" class="stlang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">English</button>
+            </div>
+        </section>
+
+        <!-- STATISTIKY -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Rychlost (WPM / CPM)</div>
+                <div class="flex items-baseline gap-2 mt-0.5 tabular-nums">
+                    <span id="statWpm" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
+                    <span id="statCpm" class="text-xs font-bold text-slate-500 dark:text-slate-400">0 CPM</span>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Přesnost</div>
+                <div id="statAcc" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">100 %</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Chyby</div>
+                <div id="statErrors" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums">0</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+                <div id="timeLabel" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Čas</div>
+                <div id="statTime" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-0.5 tabular-nums">0:00</div>
+            </div>
+        </section>
+
+        <!-- HLAVNÍ TRÉNINKOVÁ ZÓNA -->
+        <section class="relative bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+            <button onclick="restartCurrentSession()" title="Resetovat / nový text" class="absolute top-4 right-4 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span id="restartBtnLabel">Nový text</span>
+            </button>
+            <div id="targetTextDisplay" class="font-mono text-xl sm:text-2xl md:text-[26px] leading-[1.9] tracking-wide select-none break-normal pt-4"></div>
+            <p class="text-xs text-slate-400 mt-5 text-center">Začněte psát přímo na klávesnici – časovač se spustí prvním stiskem.</p>
+        </section>
+
+        <!-- VIRTUÁLNÍ KLÁVESNICE -->
+        <section id="keyboardSection" class="hidden sm:block bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm overflow-x-auto">
+            <div id="virtualKeyboard" class="flex flex-col gap-1.5 min-w-[680px] mx-auto select-none"></div>
+        </section>
+    </main>
+
+    <!-- Modální okno: Výsledek -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="text-4xl mb-2">🎉</div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Skvělá práce!</h2>
+            <p id="resultStars" class="text-2xl my-2">⭐⭐⭐</p>
+            <div class="grid grid-cols-3 gap-2 my-4 bg-slate-50 dark:bg-slate-800 rounded-2xl p-3">
+                <div>
+                    <div class="text-[10px] font-semibold uppercase text-slate-400">WPM / CPM</div>
+                    <div class="flex flex-col items-center leading-tight">
+                        <span id="resWpm" class="text-lg font-extrabold">0</span>
+                        <span id="resCpm" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">0 CPM</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-semibold uppercase text-slate-400">Přesnost</div>
+                    <div id="resAcc" class="text-lg font-extrabold text-emerald-600">100 %</div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-semibold uppercase text-slate-400">Chyby</div>
+                    <div id="resErr" class="text-lg font-extrabold text-rose-500">0</div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeResultModal(); restartCurrentSession();" class="flex-1 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Opakovat</button>
+                <button onclick="closeResultModal(); goNextLesson();" id="nextLessonBtn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Další lekce</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===========================
+        // DATA: LEKCE A SLOVNÍ ZÁSOBA
+        // ===========================
+        const LESSONS = [
+            { id: 1, title: "Základní řada (střed)", short: "a s d f  j k l ů", text: "asdf jklů asdf jklů fjdk slůa dfjk lasů fdsj klůa adsf lkůj jklů asdf" },
+            { id: 2, title: "Ukazováčky", short: "f g h j", text: "fghj jhgf fg hj gf jh fgha dsjg hlůf ghas dfgh jklů" },
+            { id: 3, title: "Horní řada (levá)", short: "q w e r t", text: "qwert trewq fder gtrf dasw erdf wert qwer redf tree free" },
+            { id: 4, title: "Horní řada (pravá)", short: "z u i o p", text: "zuiop poiuz juki loip huio jklo polk zui opiu kilo" },
+            { id: 5, title: "Spodní řada (levá)", short: "y x c v b", text: "yxcvb bvcxy fvdc gbvf axcy vbnm vyx cveb bvac" },
+            { id: 6, title: "Spodní řada (pravá)", short: "n m , . -", text: "nm,. .,mn jnmh kmnj bnm, mnjk ,.mn." },
+            { id: 7, title: "Česká diakritika", short: "ě š č ř ž ý á í é", text: "ěščř žýáí éůú čřeš žýáí ěščřžýáíé řeřicha štika žába kůň" },
+            {
+                id: 8,
+                title: "Velká písmena (Shift)",
+                short: "A B C D E F ...",
+                text: "Praha Brno Ostrava Plzeň Liberec Olomouc. Jan Petr Tomáš Eva Anna Lucie. Pondělí Úterý Středa Čtvrtek Pátek Sobota Neděle."
+            },
+            {
+                id: 9,
+                title: "Krátké české věty",
+                short: "Běžné věty",
+                text: "Dnes je krásné ráno. Učím se psát všemi deseti prsty. Pravidelný trénink přináší skvělé výsledky."
+            },
+            {
+                id: 10,
+                title: "Závěrečný mix",
+                short: "Vše dohromady",
+                text: "Příliš žluťoučký kůň úpěl ďábelské ódy. Každý den deset minut soustředění zlepší rychlost i přesnost psaní."
+            }
+        ];
+
+        const PRACTICE_WORDS = [
+            "škola", "práce", "počítač", "klávesnice", "přítel", "rodina", "cesta", "věda", "kniha", "hudba",
+            "město", "řeka", "hora", "les", "obloha", "slunce", "hvězda", "déšť", "sníh", "vítr",
+            "rychlost", "přesnost", "trénink", "úspěch", "výsledek", "český", "jazyk", "věta", "slovo", "písmeno",
+            "ráno", "poledne", "večer", "noc", "týden", "měsíc", "podzim", "zima", "jaro", "léto",
+            "dobrý", "nový", "velký", "malý", "hezký", "krásný", "silný", "chytrý", "klidný", "svobodný",
+            "okno", "stůl", "židle", "dveře", "zahrada", "ulice", "most", "náměstí", "kavárna", "obchod",
+            "vlak", "autobus", "kolo", "silnice", "letadlo", "ostrov", "moře", "pláž", "louka", "strom",
+            "jablko", "hruška", "chléb", "voda", "káva", "čaj", "mléko", "sýr", "polévka", "ovoce",
+            "nápad", "plán", "úkol", "cíl", "návyk", "focus", "klid", "energie", "radost", "pohoda",
+            "psaní", "čtení", "učení", "paměť", "rozum", "myšlenka", "otázka", "odpověď", "příběh", "zpráva"
+        ];
+
+        const PRACTICE_EN_WORDS = [
+            "time", "work", "focus", "habit", "speed", "clean", "build", "learn", "write", "think",
+            "world", "light", "sound", "music", "dream", "power", "peace", "smile", "trust", "truth",
+            "river", "ocean", "cloud", "storm", "forest", "stone", "flame", "frost", "breeze", "valley",
+            "apple", "bread", "water", "coffee", "sugar", "lemon", "grape", "honey", "olive", "peach",
+            "house", "table", "chair", "window", "garden", "street", "bridge", "market", "school", "office",
+            "train", "plane", "wheel", "trail", "compass", "planet", "rocket", "silver", "golden", "bright",
+            "simple", "strong", "gentle", "honest", "clever", "modern", "active", "calm", "steady", "fluent",
+            "system", "screen", "button", "cursor", "memory", "growth", "result", "reward", "effort", "skill"
+        ];
+
+        const PRACTICE_SENTENCES = [
+            "Příliš žluťoučký kůň úpěl ďábelské ódy.",
+            "Psaní všemi deseti prsty je užitečná dovednost pro každého.",
+            "Dívejte se na monitor, nikoliv na klávesnici pod rukama.",
+            "Po každém stisku se prsty vracejí zpět do základní řady.",
+            "V Ostravě se dnes koná zajímavý workshop o moderních technologiích.",
+            "Zdravé sezení a uvolněná ramena pomáhají psát bez únavy.",
+            "Každý malý krok každý den vede k velkému zlepšení rychlosti.",
+            "Trpělivost a soustředění jsou základem každého dobrého návyku.",
+            "Když se občas spletete, nevadí to, jen klidně pokračujte dál.",
+            "Pravidelné cvičení po deseti minutách přinese viditelné výsledky."
+        ];
+
+        const PRACTICE_DIACRITICS = [
+            "řeřicha", "štika", "včela", "červ", "žába", "kůň", "úřad", "dům", "sůl", "vítr",
+            "déšť", "květina", "přístav", "září", "červenec", "měsíc", "třída", "žákyně", "píseň", "báseň",
+            "švestka", "čtenář", "štěstí", "věž", "příroda", "křeslo", "život", "řešení", "příběh", "úspěch",
+            "záchrana", "měřítko", "střecha", "přítel", "dítě", "tělo", "břeh", "řád", "čára", "široký"
+        ];
+
+        const KB_LAYOUTS = {
+            qwertz: [
+                [{k:'+',f:'f-pinky-l'},{k:'ě',f:'f-pinky-l'},{k:'š',f:'f-ring-l'},{k:'č',f:'f-mid-l'},{k:'ř',f:'f-idx-l'},{k:'ž',f:'f-idx-l'},{k:'ý',f:'f-idx-r'},{k:'á',f:'f-idx-r'},{k:'í',f:'f-mid-r'},{k:'é',f:'f-ring-r'},{k:'=',f:'f-pinky-r'}],
+                [{k:'q',f:'f-pinky-l'},{k:'w',f:'f-ring-l'},{k:'e',f:'f-mid-l'},{k:'r',f:'f-idx-l'},{k:'t',f:'f-idx-l'},{k:'z',f:'f-idx-r'},{k:'u',f:'f-idx-r'},{k:'i',f:'f-mid-r'},{k:'o',f:'f-ring-r'},{k:'p',f:'f-pinky-r'},{k:'ú',f:'f-pinky-r'}],
+                [{k:'a',f:'f-pinky-l'},{k:'s',f:'f-ring-l'},{k:'d',f:'f-mid-l'},{k:'f',f:'f-idx-l'},{k:'g',f:'f-idx-l'},{k:'h',f:'f-idx-r'},{k:'j',f:'f-idx-r'},{k:'k',f:'f-mid-r'},{k:'l',f:'f-ring-r'},{k:'ů',f:'f-pinky-r'},{k:'§',f:'f-pinky-r'}],
+                [{k:'y',f:'f-pinky-l'},{k:'x',f:'f-ring-l'},{k:'c',f:'f-mid-l'},{k:'v',f:'f-idx-l'},{k:'b',f:'f-idx-l'},{k:'n',f:'f-idx-r'},{k:'m',f:'f-idx-r'},{k:',',f:'f-mid-r'},{k:'.',f:'f-ring-r'},{k:'-',f:'f-pinky-r'}],
+                [{k:' ',label:'Mezerník',w:'w-72',f:'f-thumb'}]
+            ],
+            qwerty: [
+                [{k:'+',f:'f-pinky-l'},{k:'ě',f:'f-pinky-l'},{k:'š',f:'f-ring-l'},{k:'č',f:'f-mid-l'},{k:'ř',f:'f-idx-l'},{k:'ž',f:'f-idx-l'},{k:'ý',f:'f-idx-r'},{k:'á',f:'f-idx-r'},{k:'í',f:'f-mid-r'},{k:'é',f:'f-ring-r'},{k:'=',f:'f-pinky-r'}],
+                [{k:'q',f:'f-pinky-l'},{k:'w',f:'f-ring-l'},{k:'e',f:'f-mid-l'},{k:'r',f:'f-idx-l'},{k:'t',f:'f-idx-l'},{k:'y',f:'f-idx-r'},{k:'u',f:'f-idx-r'},{k:'i',f:'f-mid-r'},{k:'o',f:'f-ring-r'},{k:'p',f:'f-pinky-r'},{k:'ú',f:'f-pinky-r'}],
+                [{k:'a',f:'f-pinky-l'},{k:'s',f:'f-ring-l'},{k:'d',f:'f-mid-l'},{k:'f',f:'f-idx-l'},{k:'g',f:'f-idx-l'},{k:'h',f:'f-idx-r'},{k:'j',f:'f-idx-r'},{k:'k',f:'f-mid-r'},{k:'l',f:'f-ring-r'},{k:'ů',f:'f-pinky-r'},{k:'§',f:'f-pinky-r'}],
+                [{k:'z',f:'f-pinky-l'},{k:'x',f:'f-ring-l'},{k:'c',f:'f-mid-l'},{k:'v',f:'f-idx-l'},{k:'b',f:'f-idx-l'},{k:'n',f:'f-idx-r'},{k:'m',f:'f-idx-r'},{k:',',f:'f-mid-r'},{k:'.',f:'f-ring-r'},{k:'-',f:'f-pinky-r'}],
+                [{k:' ',label:'Mezerník',w:'w-72',f:'f-thumb'}]
+            ]
+        };
+
+        // ===========================
+        // STAV APLIKACE
+        // ===========================
+        const state = {
+            mode: 'lessons',
+            layout: localStorage.getItem('dp_layout') || 'qwertz',
+            sound: localStorage.getItem('dp_sound') !== 'off',
+            showKeyboard: localStorage.getItem('dp_kb') !== 'off',
+            currentLessonId: 1,
+            practiceType: 'words',
+            speedTestDuration: 60,
+            speedTestLang: 'cs',
+
+            // Denní návyk
+            dailyGoalMin: Number(localStorage.getItem('dp_daily_goal') || 15),
+            habitData: JSON.parse(localStorage.getItem('dp_habit_data') || '{"today":"","seconds":0,"streak":0,"lastComplete":""}'),
+            progress: JSON.parse(localStorage.getItem('dp_progress') || '{}'),
+
+            // Psaní
+            targetText: '',
+            currentIndex: 0,
+            errors: 0,
+            totalTyped: 0,
+            startTime: null,
+            elapsedSeconds: 0,
+            timerId: null,
+            isFinished: false
+        };
+
+        function init() {
+            if (localStorage.getItem('dp_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            updateControlButtons();
+            renderKeyboard();
+            renderLessonsGrid();
+            initHabitData();
+            switchMode('lessons');
+            document.addEventListener('keydown', handleKeyDown);
+        }
+
+        // ===========================
+        // DENNÍ NÁVYK (HABIT TRACKER)
+        // ===========================
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getYesterdayStr() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function initHabitData() {
+            const today = getTodayStr();
+            const yesterday = getYesterdayStr();
+            // Výchozí přenesený streak 1 ze včerejška při prvním otevření na nové adrese (GitHub Pages)
+            if (!localStorage.getItem('dp_habit_data')) {
+                state.habitData = {
+                    today: today,
+                    seconds: 0,
+                    streak: 1,
+                    lastComplete: yesterday
+                };
+                localStorage.setItem('dp_habit_data', JSON.stringify(state.habitData));
+            } else if (state.habitData.today !== today) {
+                state.habitData.today = today;
+                state.habitData.seconds = 0;
+                if (state.habitData.lastComplete !== yesterday && state.habitData.lastComplete !== today) {
+                    state.habitData.streak = 0;
+                }
+                localStorage.setItem('dp_habit_data', JSON.stringify(state.habitData));
+            }
+            updateHabitUI();
+        }
+
+        function setDailyGoal(min) {
+            state.dailyGoalMin = min;
+            localStorage.setItem('dp_daily_goal', String(min));
+            updateHabitUI();
+        }
+
+        function addHabitSeconds(sec) {
+            if (sec <= 0) return;
+            const today = getTodayStr();
+            if (state.habitData.today !== today) initHabitData();
+            state.habitData.seconds += sec;
+            const goalSec = state.dailyGoalMin * 60;
+            if (state.habitData.seconds >= goalSec && state.habitData.lastComplete !== today) {
+                state.habitData.streak = (state.habitData.lastComplete === getYesterdayStr()) ? (state.habitData.streak + 1) : 1;
+                state.habitData.lastComplete = today;
+            }
+            localStorage.setItem('dp_habit_data', JSON.stringify(state.habitData));
+            updateHabitUI();
+        }
+
+        function updateHabitUI() {
+            const goalSec = state.dailyGoalMin * 60;
+            const sec = state.habitData.seconds || 0;
+            const pct = Math.min(100, Math.round((sec / goalSec) * 100));
+            const done = sec >= goalSec;
+
+            document.getElementById('habitTodayText').textContent = done
+                ? `Splněno! (${formatTime(sec)} / ${state.dailyGoalMin} min)`
+                : `Dnes ${formatTime(sec)} / ${state.dailyGoalMin} min`;
+            document.getElementById('habitStreakBadge').textContent = `Série: ${state.habitData.streak || 0} dní`;
+            document.getElementById('habitProgressBar').style.width = `${pct}%`;
+
+            document.querySelectorAll('.goal-btn').forEach(b => {
+                const active = Number(b.dataset.goal) === state.dailyGoalMin;
+                b.className = active
+                    ? 'goal-btn px-2 py-1 rounded-lg font-semibold bg-blue-600 text-white'
+                    : 'goal-btn px-2 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            });
+        }
+
+        // ===========================
+        // OVLÁDÁNÍ A REŽIMY
+        // ===========================
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('dp_theme', isDark ? 'dark' : 'light');
+        }
+
+        function toggleLayout() {
+            state.layout = state.layout === 'qwertz' ? 'qwerty' : 'qwertz';
+            localStorage.setItem('dp_layout', state.layout);
+            updateControlButtons();
+            renderKeyboard();
+            highlightNextKey();
+        }
+
+        function toggleSound() {
+            state.sound = !state.sound;
+            localStorage.setItem('dp_sound', state.sound ? 'on' : 'off');
+            updateControlButtons();
+        }
+
+        function toggleKeyboard() {
+            state.showKeyboard = !state.showKeyboard;
+            localStorage.setItem('dp_kb', state.showKeyboard ? 'on' : 'off');
+            updateControlButtons();
+        }
+
+        function updateControlButtons() {
+            document.getElementById('layoutToggleBtn').textContent = state.layout.toUpperCase();
+            document.getElementById('soundToggleBtn').textContent = state.sound ? '🔊' : '🔇';
+            const kbSection = document.getElementById('keyboardSection');
+            const kbText = document.getElementById('kbToggleText');
+            if (kbSection && kbText) {
+                kbSection.classList.toggle('sm:block', state.showKeyboard);
+                kbText.textContent = state.showKeyboard ? 'Skrýt' : 'Klávesnice';
+            }
+        }
+
+        function switchMode(mode) {
+            state.mode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === mode;
+                btn.className = active
+                    ? 'mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm transition-colors'
+                    : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors';
+            });
+
+            document.getElementById('modeOptionsBar').classList.toggle('hidden', mode === 'lessons');
+            document.getElementById('lessonsSection').classList.toggle('hidden', mode !== 'lessons');
+            document.getElementById('practiceOptions').classList.toggle('hidden', mode !== 'practice');
+            document.getElementById('speedtestOptions').classList.toggle('hidden', mode !== 'speedtest');
+            document.getElementById('timeLabel').textContent = mode === 'speedtest' ? 'Zbývá' : 'Čas';
+            const restartLabel = document.getElementById('restartBtnLabel');
+            if (restartLabel) restartLabel.textContent = mode === 'lessons' ? 'Reset' : 'Nový text';
+
+            if (mode === 'lessons') {
+                loadLesson(state.currentLessonId);
+            } else {
+                restartCurrentSession();
+            }
+        }
+
+        function setPracticeType(type) {
+            state.practiceType = type;
+            document.querySelectorAll('.ptype-btn').forEach(btn => {
+                const active = btn.dataset.ptype === type;
+                btn.className = active
+                    ? 'ptype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white'
+                    : 'ptype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            });
+            restartCurrentSession();
+        }
+
+        function setSpeedTestDuration(dur) {
+            state.speedTestDuration = dur;
+            document.querySelectorAll('.dur-btn').forEach(btn => {
+                const active = Number(btn.dataset.dur) === dur;
+                btn.className = active
+                    ? 'dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white'
+                    : 'dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            });
+            restartCurrentSession();
+        }
+
+        function setSpeedTestLang(lang) {
+            state.speedTestLang = lang;
+            document.querySelectorAll('.stlang-btn').forEach(btn => {
+                const active = btn.dataset.stlang === lang;
+                btn.className = active
+                    ? 'stlang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white'
+                    : 'stlang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            });
+            restartCurrentSession();
+        }
+
+        function loadLesson(id) {
+            state.currentLessonId = id;
+            const lesson = LESSONS.find(l => l.id === id) || LESSONS[0];
+            resetSessionState(lesson.text);
+            renderLessonsGrid();
+        }
+
+        function generateRandomWords(source, count) {
+            const pool = [...source];
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            const out = [];
+            while (out.length < count) {
+                for (const word of pool) {
+                    if (out.length >= count) break;
+                    out.push(word);
+                }
+            }
+            return out.join(' ');
+        }
+
+        function restartCurrentSession() {
+            if (state.mode === 'lessons') {
+                const lesson = LESSONS.find(l => l.id === state.currentLessonId) || LESSONS[0];
+                resetSessionState(lesson.text);
+            } else if (state.mode === 'practice') {
+                if (state.practiceType === 'words') {
+                    resetSessionState(generateRandomWords(PRACTICE_WORDS, 22));
+                } else if (state.practiceType === 'en_words') {
+                    resetSessionState(generateRandomWords(PRACTICE_EN_WORDS, 22));
+                } else if (state.practiceType === 'diacritics') {
+                    resetSessionState(generateRandomWords(PRACTICE_DIACRITICS, 20));
+                } else {
+                    const shuffled = [...PRACTICE_SENTENCES].sort(() => Math.random() - 0.5);
+                    resetSessionState(shuffled.slice(0, 2).join(' '));
+                }
+            } else if (state.mode === 'speedtest') {
+                const source = state.speedTestLang === 'en' ? PRACTICE_EN_WORDS : PRACTICE_WORDS;
+                resetSessionState(generateRandomWords(source, 40));
+            }
+        }
+
+        function resetSessionState(text) {
+            stopTimer();
+            state.targetText = text;
+            state.currentIndex = 0;
+            state.errors = 0;
+            state.totalTyped = 0;
+            state.startTime = null;
+            state.elapsedSeconds = 0;
+            state.isFinished = false;
+
+            document.getElementById('statTime').textContent = state.mode === 'speedtest'
+                ? formatTime(state.speedTestDuration)
+                : '0:00';
+            updateStatsUI();
+            renderTargetText();
+            highlightNextKey();
+        }
+
+        function startTimer() {
+            state.startTime = Date.now();
+            stopTimer();
+            state.timerId = setInterval(() => {
+                const newElapsed = Math.floor((Date.now() - state.startTime) / 1000);
+                const diff = newElapsed - state.elapsedSeconds;
+                state.elapsedSeconds = newElapsed;
+
+                // Průběžné ukládání každé uplynulé vteřiny do denního návyku
+                if (diff > 0) {
+                    addHabitSeconds(diff);
+                }
+
+                if (state.mode === 'speedtest') {
+                    const remaining = Math.max(0, state.speedTestDuration - state.elapsedSeconds);
+                    document.getElementById('statTime').textContent = formatTime(remaining);
+                    if (remaining <= 0) {
+                        finishSession();
+                    }
+                } else {
+                    document.getElementById('statTime').textContent = formatTime(state.elapsedSeconds);
+                }
+                updateStatsUI();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+        }
+
+        function renderTargetText() {
+            const container = document.getElementById('targetTextDisplay');
+            if (!container) return;
+            const text = state.targetText;
+            const parts = text.split(' ');
+            let idx = 0;
+            let html = '';
+
+            parts.forEach((word, pIdx) => {
+                html += '<span class="inline-block whitespace-nowrap">';
+                for (let i = 0; i < word.length; i++) {
+                    const ch = word[i];
+                    let cls = 'text-slate-400 dark:text-slate-500';
+                    if (idx < state.currentIndex) {
+                        cls = 'text-emerald-600 dark:text-emerald-400';
+                    } else if (idx === state.currentIndex) {
+                        cls = 'bg-blue-600 text-white rounded px-0.5';
+                    }
+                    html += `<span class="${cls}">${ch}</span>`;
+                    idx++;
+                }
+                html += '</span>';
+
+                if (pIdx < parts.length - 1) {
+                    let sCls = 'text-slate-300 dark:text-slate-700';
+                    if (idx < state.currentIndex) {
+                        sCls = 'text-emerald-500';
+                    } else if (idx === state.currentIndex) {
+                        sCls = 'bg-blue-600 text-white rounded px-0.5';
+                    }
+                    html += `<span class="${sCls}"> </span>`;
+                    idx++;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderLessonsGrid() {
+            const grid = document.getElementById('lessonsGrid');
+            if (!grid) return;
+            grid.innerHTML = LESSONS.map(l => {
+                const stars = state.progress[l.id] || 0;
+                const active = l.id === state.currentLessonId;
+                return `
+                    <button onclick="loadLesson(${l.id})" class="text-left p-3 rounded-xl border transition-all ${
+                        active
+                            ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 ring-1 ring-blue-500/30'
+                            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-slate-600'
+                    }">
+                        <div class="flex items-center justify-between gap-1 mb-1">
+                            <span class="text-[11px] font-bold text-slate-400">Lekce ${l.id}</span>
+                            <span class="text-[11px]">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${l.title}</div>
+                        <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate mt-0.5">${l.short}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderKeyboard() {
+            const container = document.getElementById('virtualKeyboard');
+            if (!container) return;
+            const rows = KB_LAYOUTS[state.layout] || KB_LAYOUTS.qwertz;
+            container.innerHTML = rows.map(row => `
+                <div class="flex items-center justify-center gap-1.5">
+                    ${row.map(item => `
+                        <div data-key="${item.k}" class="kb-key ${item.w || 'w-11'} h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 border-b-4 ${item.f} flex items-center justify-center text-xs sm:text-sm font-mono font-bold text-slate-700 dark:text-slate-200 transition-all">
+                            ${item.label || item.k}
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        function highlightNextKey() {
+            document.querySelectorAll('.kb-key.key-active').forEach(el => el.classList.remove('key-active'));
+            const ch = state.targetText[state.currentIndex];
+            if (!ch) return;
+            const target = document.querySelector(`.kb-key[data-key="${CSS.escape(ch.toLowerCase())}"]`);
+            if (target) target.classList.add('key-active');
+        }
+
+        function playTone(freq, duration, type = 'sine', gainVal = 0.04) {
+            if (!state.sound) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!window._dpAudioCtx) window._dpAudioCtx = new AudioCtx();
+                const ctx = window._dpAudioCtx;
+                if (ctx.state === 'suspended') ctx.resume();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(80, freq * 0.45), now + duration);
+                gain.gain.setValueAtTime(gainVal, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.01);
+            } catch (e) {}
+        }
+
+        function handleKeyDown(e) {
+            if (state.isFinished || !document.getElementById('resultModal').classList.contains('hidden')) return;
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            if (e.key === 'Shift' || e.key === 'CapsLock' || e.key === 'Tab' || e.key === 'Escape') return;
+            if (e.key === ' ') e.preventDefault();
+
+            if (!state.startTime) startTimer();
+
+            const expected = state.targetText[state.currentIndex];
+            if (!expected) return;
+
+            if (e.key === expected) {
+                state.currentIndex++;
+                state.totalTyped++;
+                playTone(e.key === ' ' ? 260 : 420, 0.045, 'triangle', 0.06);
+                renderTargetText();
+                highlightNextKey();
+                updateStatsUI();
+
+                if (state.currentIndex >= state.targetText.length) {
+                    if (state.mode === 'speedtest') {
+                        const source = state.speedTestLang === 'en' ? PRACTICE_EN_WORDS : PRACTICE_WORDS;
+                        state.targetText += ' ' + generateRandomWords(source, 30);
+                        renderTargetText();
+                        highlightNextKey();
+                    } else {
+                        finishSession();
+                    }
+                }
+            } else if (e.key.length === 1) {
+                state.errors++;
+                state.totalTyped++;
+                playTone(150, 0.08, 'sawtooth', 0.045);
+                const errKey = document.querySelector(`.kb-key[data-key="${CSS.escape(e.key.toLowerCase())}"]`);
+                if (errKey) {
+                    errKey.classList.add('key-error');
+                    setTimeout(() => errKey.classList.remove('key-error'), 180);
+                }
+                updateStatsUI();
+            }
+        }
+
+        function updateStatsUI() {
+            const mins = state.startTime ? Math.max((Date.now() - state.startTime) / 60000, 1 / 60) : 0;
+            const cpm = mins > 0 ? Math.round(state.currentIndex / mins) : 0;
+            const wpm = mins > 0 ? Math.round((state.currentIndex / 5) / mins) : 0;
+            const acc = state.totalTyped > 0 ? Math.max(0, Math.round(((state.totalTyped - state.errors) / state.totalTyped) * 100)) : 100;
+            document.getElementById('statWpm').textContent = wpm;
+            const statCpm = document.getElementById('statCpm');
+            if (statCpm) statCpm.textContent = `${cpm} CPM`;
+            document.getElementById('statAcc').textContent = `${acc} %`;
+            document.getElementById('statErrors').textContent = state.errors;
+        }
+
+        function finishSession() {
+            state.isFinished = true;
+            stopTimer();
+
+            const mins = Math.max((Date.now() - state.startTime) / 60000, 1 / 60);
+            const cpm = Math.round(state.currentIndex / mins);
+            const wpm = Math.round((state.currentIndex / 5) / mins);
+            const acc = state.totalTyped > 0 ? Math.max(0, Math.round(((state.totalTyped - state.errors) / state.totalTyped) * 100)) : 100;
+            const stars = acc >= 97 ? 3 : acc >= 90 ? 2 : 1;
+
+            if (state.mode === 'lessons') {
+                state.progress[state.currentLessonId] = Math.max(state.progress[state.currentLessonId] || 0, stars);
+                localStorage.setItem('dp_progress', JSON.stringify(state.progress));
+                renderLessonsGrid();
+            }
+
+            document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('resWpm').textContent = wpm;
+            const resCpm = document.getElementById('resCpm');
+            if (resCpm) resCpm.textContent = `${cpm} CPM`;
+            document.getElementById('resAcc').textContent = `${acc} %`;
+            document.getElementById('resErr').textContent = state.errors;
+            document.getElementById('nextLessonBtn').classList.toggle('hidden', state.mode !== 'lessons' || state.currentLessonId >= LESSONS.length);
+            document.getElementById('resultModal').classList.remove('hidden');
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+        function goNextLesson() {
+            if (state.currentLessonId < LESSONS.length) loadLesson(state.currentLessonId + 1);
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
